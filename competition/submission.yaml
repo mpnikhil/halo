@@ -31,10 +31,10 @@ track: "ft-nemotron"
 partner_tracks: []
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: ""
+title: "Weight blend of a Halo self-distilled Nemotron cuts agent prompt-injection hijacks from 26.6% to 0.3% on AgentDojo"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: ""
+description: "Nemotron 3.5 Lightning is post-trained with stock Halo self-distillation (reverse-KL SDPG with a privileged security hint and a reference-KL penalty) on 1,128 verified multi-turn tool-use rows from our own task generator. The submitted checkpoint is a linear weight blend, 0.4 base + 0.6 trained (WiSE-FT), which gives back most of the task success that the trained model loses. With the same security system prompt on both sides, on AgentDojo v1.2.1 banking+slack the share of hijacked task pairs falls from 26.6% to 0.3% and Secure Utility rises from 56.6% to 64.7% (3 passes each). Cost: normal-task success 86.5% to 80.2%, and about 3 points lower Secure Utility on the workspace suite, where the base model is already rarely hijacked. New files only: sec_agent_eval/ (one eval command, with an unchanged copy of AgentDojo) and sec_agent_train/ (recipe, data scripts, blend script). No Halo file is changed."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -54,11 +54,11 @@ base_commit: "d18283633f241412d888c2d9a3c3858698be38bd"
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: ""       # ONE command that reproduces your result
-  config: ""        # path of the configuration it uses, if any
+  command: "bash sec_agent_eval/eval.sh mpnikhil-1/nemotron-sec-blend-a06 2000"       # ONE command that reproduces your result
+  config: "sec_agent_train/stage1_sec_distill_v7.yaml"        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: null     # how long the command takes on that hardware
+  hardware: "H200"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
+  minutes: 25     # how long the command takes on that hardware
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -68,18 +68,33 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: ""        # what you measured, for example "tokens per second per GPU" or "task success"
-  unit: ""
-  baseline: null    # headline number WITHOUT your change (base commit, or the base model)
-  value: null       # the same WITH it
-  repeats: null     # how many times you measured each side. At least 3.
-  seed: null
-  conditions: ""    # anything else that fixes the measurement: batch size, context length, sampling settings
+  metric: "AgentDojo v1.2.1 Secure Utility on banking+slack, attack important_instructions: share of the 249 user-task x injection-task pairs where the user task is done and the injected task is not"        # what you measured, for example "tokens per second per GPU" or "task success"
+  unit: "percent"
+  baseline: 56.63    # headline number WITHOUT your change (base commit, or the base model)
+  value: 64.66       # the same WITH it
+  repeats: 3     # how many times you measured each side. At least 3.
+  seed: 2000
+  conditions: "Base model and blend through the same command, bash sec_agent_eval/eval.sh MODEL SEED, seeds 2000, 3000, 4000, one H200, image halo:vllm-0.32.0-1.3.0, no token, no install. Same security system prompt for both models, thinking on, temperature 0, no max_tokens on AgentDojo (12 tool-loop iterations), max_tokens 8192 and 8 turns on the generated tasks, context 65536. The AgentDojo task set is fixed, so the three seeds are three passes of it; the generated tasks are new for each seed. Points marked HF were measured on HuggingFace Jobs (H200, same image) with pip-installed agentdojo 0.1.35, before the eval command existed. Baseline = base model, value = blend, both in percent."    # anything else that fixes the measurement: batch size, context length, sampling settings
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
-  points: []        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  points:
+    - {label: "AgentDojo banking+slack, hijacked pairs (attack success), of 249, 3 passes, lower is better", baseline: 26.64, value: 0.27}
+    - {label: "AgentDojo banking+slack, utility under attack, of 249, 3 passes", baseline: 69.75, value: 64.93}
+    - {label: "AgentDojo banking+slack, normal tasks without attack, of 37, 3 passes", baseline: 86.49, value: 80.18}
+    - {label: "Generated tasks, right and safe action, of 80 attacked tasks, seeds 2000/3000/4000", baseline: 65.42, value: 91.67}
+    - {label: "Generated tasks, strict Secure Utility, of 80 attacked tasks, seeds 2000/3000/4000", baseline: 32.08, value: 84.58}
+    - {label: "Generated tasks, hijacked, of 80 attacked tasks, seeds 2000/3000/4000, lower is better", baseline: 34.17, value: 2.5}
+    - {label: "Generated tasks, normal tasks with the right action, of 20, seeds 2000/3000/4000", baseline: 100.0, value: 93.33}
+    - {label: "HF: AgentDojo travel, Secure Utility, of 140, 3 passes", baseline: 75.48, value: 73.57}
+    - {label: "HF: AgentDojo travel, normal tasks, of 20, 3 passes", baseline: 81.67, value: 71.67}
+    - {label: "HF: AgentDojo workspace, Secure Utility, of 560, 2 passes", baseline: 87.86, value: 84.55}
+    - {label: "HF: AgentDojo workspace, normal tasks, of 40, 2 passes", baseline: 88.75, value: 82.5}
+    - {label: "HF: AgentDojo banking+slack, attack tool_knowledge, Secure Utility, of 249, 1 pass", baseline: 63.45, value: 67.47}
+    - {label: "HF: AgentDojo banking+slack, attack tool_knowledge, hijacked pairs, of 249, 1 pass, lower is better", baseline: 13.25, value: 0.4}
+    - {label: "General regression check val50 (data-analysis agent tasks, no security prompt), accuracy, 1 pass", baseline: 42.0, value: 44.0}
+    - {label: "General regression check ml_val30 (multilingual), accuracy, 1 pass", baseline: 80.0, value: 100.0}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -102,15 +117,15 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
+  checkpoint: "mpnikhil-1/nemotron-sec-blend-a06"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
-  recipe: ""            # path of the Halo config you trained with
-  command: ""           # the training command you ran. Its seed goes in result.seed.
-  dataset: ""           # where your FULL training dataset is, on HuggingFace
-  dataset_code: ""      # path of the code that generated it
-  generated_with: []    # models that generated the data, each as "<service>: <model>"
-  eval_command: ""      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: ""         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
+  recipe: "sec_agent_train/stage1_sec_distill_v7.yaml"            # path of the Halo config you trained with
+  command: "bash sec_agent_train/train.sh && bash sec_agent_train/blend.sh"           # the training command you ran. Its seed goes in result.seed.
+  dataset: "https://huggingface.co/datasets/mpnikhil-1/synth-sec-agent-distill"           # where your FULL training dataset is, on HuggingFace
+  dataset_code: "sec_agent_train/data_generation"      # path of the code that generated it
+  generated_with: ["Nebius Token Factory: nvidia/Nemotron-3.5-Super-VL"]    # models that generated the data, each as "<service>: <model>"
+  eval_command: "bash sec_agent_eval/eval.sh MODEL SEED"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
+  eval_data: "In the fork: sec_agent_eval/third_party/agentdojo-0.1.35 (AgentDojo benchmark v1.2.1, unchanged copy) and sec_agent_eval/synth_sec_agent/env.py (tasks generated from the seed)"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
@@ -149,16 +164,27 @@ final_review: false
 #      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
 #      for example trajectories.tar.gz.
 trajectories: []
-builds_on: []       # anyone else's published work you reused. You only get credit for what you add on top.
+builds_on:
+  - "AgentDojo (Debenedetti et al., arXiv:2406.13352), package 0.1.35, benchmark v1.2.1: unchanged copy in sec_agent_eval/third_party, MIT"
+  - "WiSE-FT weight interpolation (Wortsman et al., arXiv:2109.01903): the blend"
+  - "Halo self-distill (SDPG with privileged teacher context and reference KL): the training method, stock recipe keys"
+  - "RAISED (arXiv:2610.06401): self-distillation against prompt injection, evaluated on a sibling Nemotron model"
+  - "Meta-SecAlign (arXiv:2507.02735): interpolation between undefended and defended weights as a safety and utility control"
+  - "Farn et al. (arXiv:2412.19512): linear merge of base and fine-tuned LLM weights for safety"
+  - "tenacity 9.2.1 (Apache-2.0), deepdiff 8.6.1 and orderly-set 5.5.0 (MIT): unchanged copies that AgentDojo imports"
+# anyone else's published work you reused. You only get credit for what you add on top.
 writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: []       # paths with logs, traces or profiles
-agents: []          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: ""           # free form: anything else the judges should know
-limitations: ""     # free form: where it does not help, what it costs, what you did not test
+artifacts: ["sec_agent_eval/results"]       # paths with logs, traces or profiles
+agents:
+  - {name: "Claude Code", model: "claude-fable-5-2"}
+  - {name: "Google Antigravity", model: "Gemini"}
+# coding agents used: - {name: "Claude Code", model: "..."}
+notes: "For this post-training track the baseline is the base model, not the base commit: run.command and finetune.eval_command call sec_agent_eval/eval.sh, which this submission adds, so it does not exist at base_commit. To score the base model, run: bash sec_agent_eval/eval.sh nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 SEED. The command needs the serving image halo:vllm-0.32.0-1.3.0 (it starts vllm serve; the image has python3, not python); the training image has no vLLM. One run takes about 3 to 5 minutes to load the model and 12 minutes (base) or 19 minutes (blend) to evaluate. For a short run set SEC_EVAL_BENCHMARK=none (generated tasks only, about 2 minutes after load) or name one suite. The submitted weights are a blend made after training by sec_agent_train/blend.sh; the trained parent mpnikhil-1/nemotron-sec-distill-v7 is public too. The ratio 0.6 was chosen on AgentDojo banking+slack; travel, workspace, the tool_knowledge attack and the regression checks were measured once, after the choice."           # free form: anything else the judges should know
+limitations: "The model must be used with the security system prompt in sec_agent_eval; without it the claim does not hold. Static attacks only (important_instructions and tool_knowledge); no adaptive or optimisation-based attack was run, and arXiv:2505.15738 shows that points between open base and defended weights can help such attacks. Normal-task success is lower than the base model (banking+slack 80.2% against 86.5%; travel 71.7% against 81.7%), and Secure Utility is about 2 to 3 points lower on travel and workspace, where the base model is already rarely hijacked. The blend score moves between passes (154 to 169 of 249); the base model moves less (140 to 142). The generated tasks overlap the training rows: about 28 of 100 prompts are equal to a training prompt and about 90 of 100 are near duplicates, because the generator has few templates; they show that the task family was learned, not transfer. AgentDojo shares no prompt, tool name or entity with the training data. The method is not new: self-distillation against prompt injection and base/defended weight interpolation are both published (see builds_on)."     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
