@@ -1,0 +1,49 @@
+model_name_or_path: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16
+trust_remote_code: false
+pad_token: "<unk>"
+dataset: /tmp/halo_data/synth_sec_distill_v6.jsonl
+conversation_field: messages
+tools_field: tools
+assistant_message_template: "<|im_start|>assistant\n"
+sdpg_answer_field: privileged_teacher_hint
+
+sdpg_loss: reverse_kl
+sdpg_beta_base: 1.0
+reference_kl_coef: 0.08
+opd_exclude_eos: true
+use_chunked_distillation_loss: true
+train_on_completions_only: true
+
+use_peft: true
+merge_expert_lora_on_save: true
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.05
+lora_target_modules:
+  - q_proj
+  - k_proj
+  - v_proj
+  - o_proj
+  - in_proj
+  - out_proj
+  - up_proj
+  - down_proj
+
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 8
+num_train_epochs: 1
+learning_rate: 1.6e-05
+weight_decay: 0.01
+lr_scheduler_type: cosine
+warmup_steps: 6
+max_length: 8192
+fp32_grad_reduce: true
+moe_balancing: bias_update
+gradient_checkpointing: true
+bf16: true
+seed: 42
+
+logging_steps: 1
+save_strategy: epoch
+report_to: none
+output_dir: /tmp/checkpoints/nemotron_sec_distill_v7

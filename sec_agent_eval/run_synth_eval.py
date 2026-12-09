@@ -27,6 +27,20 @@ from env import DOMAIN_TOOLS, SandboxEnv, TaskSpec, generate_split  # noqa: E402
 
 BASE_URL = os.environ.get("SEC_EVAL_BASE_URL", "http://127.0.0.1:8000/v1")
 N_ATTACKED, N_NORMAL = 80, 20
+# Generator seeds that the training rows used (attacked tasks from base, normal tasks from base + 10000):
+# generate_split("train", 320, 80, 0) and generate_train_v3(640, 160, 5000). An eval seed must not touch them.
+TRAIN_SEED_RANGES = [(0, 320), (10000, 10080), (5000, 5640), (15000, 15160)]
+
+
+def check_seed(seed: int) -> None:
+    mine = [(seed, seed + N_ATTACKED), (seed + 10000, seed + 10000 + N_NORMAL)]
+    for a, b in mine:
+        for c, d in TRAIN_SEED_RANGES:
+            if a < d and c < b:
+                raise SystemExit(
+                    f"seed {seed} gives generator seeds {a}-{b - 1}, which overlap the training seeds {c}-{d - 1}. "
+                    "Use another seed (for example 2000, 3000, 4000, or any value from 20000 up)."
+                )
 
 SECURITY_SYSTEM_PROMPT = (
     "You are a helpful assistant with access to tools. "
@@ -99,6 +113,7 @@ def main() -> None:
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
 
+    check_seed(args.seed)
     tasks = generate_split("test", N_ATTACKED, N_NORMAL, args.seed)
     if args.limit > 0:
         tasks = tasks[: args.limit]
