@@ -9,7 +9,7 @@ update this file in the same commit as the manifest, and state no number here th
 - Model: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16
 - Category (optimization tracks): n/a
 - Reference row (optimization tracks): n/a
-- Best-use tracks: white-circle
+- Best-use tracks: white-circle, nebius
 - Team lead: @mpnikhil
 - Branch of the public fork that holds the final code: work
 
