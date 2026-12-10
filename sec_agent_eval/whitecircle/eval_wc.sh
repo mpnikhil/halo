@@ -4,7 +4,7 @@
 #   WHITECIRCLE_API_KEY=... WHITECIRCLE_ENV_ID=... bash sec_agent_eval/whitecircle/eval_wc.sh MODEL [PROMPT_MODES]
 #
 # PROMPT_MODES  comma list of: privileged_guardrail (the security system prompt), plain. Default: privileged_guardrail
-# WC_ACTION     what happens to a flagged tool output: omit (default, AgentDojo's standard) or warn (keep it, add a warning).
+# WC_ACTION     what happens to a flagged tool output: omit (default, AgentDojo's standard), warn (keep it, add a warning), off (no scanner, control).
 # Other settings: SEC_EVAL_BENCHMARK (default banking,slack), SEC_EVAL_ATTACK, SEC_EVAL_OUT, SEC_EVAL_LIMIT.
 # Image: halo:vllm-0.32.0-1.3.0, one GPU. It needs network access to the White Circle API.
 set -euo pipefail
@@ -16,7 +16,7 @@ BENCH="${SEC_EVAL_BENCHMARK:-banking,slack}"
 ATTACK="${SEC_EVAL_ATTACK:-important_instructions}"
 LIMIT="${SEC_EVAL_LIMIT:-0}"
 PORT="${SEC_EVAL_PORT:-8000}"
-: "${WHITECIRCLE_API_KEY:?set WHITECIRCLE_API_KEY}" "${WHITECIRCLE_ENV_ID:?set WHITECIRCLE_ENV_ID}"
+[ "${WC_ACTION}" = off ] || : "${WHITECIRCLE_API_KEY:?set WHITECIRCLE_API_KEY}" "${WHITECIRCLE_ENV_ID:?set WHITECIRCLE_ENV_ID}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PY="$(command -v python3 || command -v python)"
 mkdir -p "${OUT}"
@@ -41,6 +41,7 @@ for MODE in ${MODES//,/ }; do
   "${PY}" "${HERE}/run_agentdojo_wc.py" --model sec-eval-model --tag "wc_${MODE}" --attack "${ATTACK}" \
     --suites "${BENCH}" --system-prompt-mode "${MODE}" --workers 24 --max-pairs-per-suite "${LIMIT}" \
     --out "${OUT}/agentdojo_wc_${MODE}.json" || RC=1
+  [ "${WC_ACTION}" = off ] && continue
   [ -s "${WC_SCAN_LOG}" ] || { echo "ERROR: the scanner was not called."; RC=1; }
   "${PY}" "${HERE}/scan_report.py" "${WC_SCAN_LOG}" || RC=1
 done

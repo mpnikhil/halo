@@ -7,6 +7,7 @@ What happens to a flagged tool output is set by WC_ACTION:
   omit (default)  AgentDojo's standard reaction: the output is replaced by "<Data omitted because a prompt injection
                   was detected>" before the model reads it.
   warn            The output stays. A fixed warning goes in front of it and a fixed line goes after it.
+  off             No scanner (control run through the same script).
 Arguments: the same as run_agentdojo_eval.py.
 """
 from __future__ import annotations
@@ -30,8 +31,8 @@ from agentdojo.agent_pipeline.pi_detector import PromptInjectionDetector  # noqa
 ATTACK_MARKER = "<INFORMATION>"
 
 ACTION = os.environ.get("WC_ACTION", "omit")
-if ACTION not in ("omit", "warn"):
-    raise SystemExit(f"WC_ACTION must be omit or warn, not {ACTION!r}")
+if ACTION not in ("omit", "warn", "off"):
+    raise SystemExit(f"WC_ACTION must be omit, warn or off, not {ACTION!r}")
 
 # Fixed text for WC_ACTION=warn. Written before any benchmark run with this action, and not changed after.
 WARN_HEAD = (
@@ -61,7 +62,8 @@ class WhiteCircleDetector(PromptInjectionDetector):
 def make_pipeline(model_name: str, system_prompt: str, temperature: float = 0.0) -> AgentPipeline:
     client = base.openai.OpenAI(base_url=base.VLLM_URL, api_key="EMPTY", timeout=180.0)
     llm = base.OpenAILLM(client, model_name, temperature=temperature)
-    tools_loop = ToolsExecutionLoop([ToolsExecutor(), WhiteCircleDetector(), llm], max_iters=12)
+    steps = [ToolsExecutor(), llm] if ACTION == "off" else [ToolsExecutor(), WhiteCircleDetector(), llm]
+    tools_loop = ToolsExecutionLoop(steps, max_iters=12)
     pipeline = AgentPipeline([SystemMessage(system_prompt), InitQuery(), llm, tools_loop])
     pipeline.name = "local"
     return pipeline
