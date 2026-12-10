@@ -13,6 +13,23 @@ update this file in the same commit as the manifest, and state no number here th
 - Team lead: @mpnikhil
 - Branch of the public fork that holds the final code: work
 
+## In short: four points
+
+1. **A measured result.** On AgentDojo `banking`+`slack`, hijacked task pairs fall from 26.64% to 0.27% and Secure
+   Utility rises from 56.63% to 64.66% (249 pairs, 3 passes, same command for the base model and the blend).
+2. **It closes a known gap.** Frontier models pass this static test (arXiv:2611.11861, November 2026: static attacks
+   "were saturated since mid-2025"). Small open models do not: an audit of eleven open-weight 2-14B agents on the
+   same 949 AgentDojo pairs found 11.96% hijacked, pooled, range 1.90% to 27.61%, and 0.4% for its frontier
+   reference (arXiv:2610.23254, October 2026). Our runs on all four suites: base 7.3%, blend 0.21% of 949. Not a
+   like-for-like run: prompts, harnesses and judges differ.
+3. **Public and reproducible.** Model `mpnikhil/nemotron-sec-blend-a06`, trained parent
+   `mpnikhil/nemotron-sec-distill-v7`, dataset `mpnikhil/synth-sec-agent-distill`, result files in
+   `sec_agent_eval/results`, writeup https://huggingface.co/spaces/mpnikhil/nemotron-sec-agent. One command trains,
+   one command scores, no token.
+4. **It works with the White Circle scanner.** Plain system prompt, 1 pass each, 249 pairs: blend alone 94 Secure
+   Utility and 120 hijacked; base model + scanner 143 and 53; blend + scanner 164 and 1. Code and one
+   OpenAI-compatible endpoint: `sec_agent_eval/whitecircle/`.
+
 ## What changed and why
 
 Nemotron 3.5 Lightning is post-trained to ignore instructions that arrive inside tool outputs (indirect prompt
