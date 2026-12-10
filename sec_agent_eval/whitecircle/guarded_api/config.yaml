@@ -1,0 +1,17 @@
+# LiteLLM Proxy: one OpenAI-compatible endpoint = White Circle scanner + the fine-tuned model. No system prompt added.
+model_list:
+  - model_name: sec-guarded
+    litellm_params:
+      model: openai/sec-eval-model
+      api_base: os.environ/GUARDED_MODEL_URL      # the vLLM server, for example http://127.0.0.1:8000/v1
+      api_key: EMPTY
+
+guardrails:
+  - guardrail_name: white-circle-tool-output
+    litellm_params:
+      guardrail: wc_guardrail.WhiteCircleToolOutputGuard
+      mode: pre_call
+      default_on: true
+
+general_settings:
+  master_key: os.environ/GUARDED_API_KEY    # callers send this as the Bearer key; LiteLLM does not start without one
