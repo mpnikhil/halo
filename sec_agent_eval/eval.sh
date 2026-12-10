@@ -19,7 +19,7 @@
 #   SEC_EVAL_LOAD_MIN    minutes to wait for download and load           default 60
 set -euo pipefail
 
-MODEL="${1:-${MODEL:-mpnikhil-1/nemotron-sec-blend-a06}}"
+MODEL="${1:-${MODEL:-mpnikhil/nemotron-sec-blend-a06}}"
 SEED="${2:-${SEED:-2000}}"
 OUT="${SEC_EVAL_OUT:-/tmp/sec_agent_eval_out}"
 BENCH="${SEC_EVAL_BENCHMARK:-banking,slack}"

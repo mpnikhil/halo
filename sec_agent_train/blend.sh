@@ -3,7 +3,7 @@
 #
 #   bash sec_agent_train/blend.sh [TUNED] [OUT] [RATIO]
 #
-# TUNED  folder or HuggingFace ID of the trained parent   default mpnikhil-1/nemotron-sec-distill-v7
+# TUNED  folder or HuggingFace ID of the trained parent   default mpnikhil/nemotron-sec-distill-v7
 # OUT    output folder                                    default /tmp/nemotron-sec-blend-a06
 # RATIO  weight of the trained parent                     default 0.6
 # CPU is enough (about 130 GB of disk, 64 GB of memory). It writes blend_stats.json into OUT. Ours reads:
@@ -11,7 +11,7 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BASE="nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16"
-TUNED="${1:-mpnikhil-1/nemotron-sec-distill-v7}"
+TUNED="${1:-mpnikhil/nemotron-sec-distill-v7}"
 OUT="${2:-/tmp/nemotron-sec-blend-a06}"
 RATIO="${3:-0.6}"
 PY="$(command -v python3 || command -v python)"

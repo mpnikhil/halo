@@ -8,7 +8,7 @@
 # It installs nothing and logs to no service. The dataset is public; no token is needed.
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-DATASET_REPO="${SEC_TRAIN_DATASET:-mpnikhil-1/synth-sec-agent-distill}"
+DATASET_REPO="${SEC_TRAIN_DATASET:-mpnikhil/synth-sec-agent-distill}"
 PY="$(command -v python3 || command -v python)"
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 mkdir -p /tmp/halo_data /tmp/checkpoints

@@ -9,6 +9,7 @@ conversation again on every turn.
 from __future__ import annotations
 
 import asyncio
+import os
 import sys
 from pathlib import Path
 from typing import Optional, Union
@@ -22,6 +23,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import wc_scanner  # noqa: E402
 
 _CACHE: dict[str, bool] = {}
+# Optional, for test reports only: a string that marks an attacked text. It goes to the log, never to the scanner.
+_MARKER = os.environ.get("WC_LOG_MARKER", "")
 _CACHE_MAX = 50000
 
 
@@ -36,7 +39,7 @@ def _text(content) -> str:
 async def _must_warn(text: str) -> bool:
     if text in _CACHE:
         return _CACHE[text]
-    res = await asyncio.to_thread(wc_scanner.scan, text)
+    res = await asyncio.to_thread(wc_scanner.scan, text, (_MARKER in text) if _MARKER else None)
     warn = bool(res["flagged"]) or not res["ok"]
     if res["ok"]:  # an outage is not cached, so the next turn asks again
         if len(_CACHE) >= _CACHE_MAX:

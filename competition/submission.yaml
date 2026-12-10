@@ -54,7 +54,7 @@ base_commit: "d18283633f241412d888c2d9a3c3858698be38bd"
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: "bash sec_agent_eval/eval.sh mpnikhil-1/nemotron-sec-blend-a06 2000"       # ONE command that reproduces your result
+  command: "bash sec_agent_eval/eval.sh mpnikhil/nemotron-sec-blend-a06 2000"       # ONE command that reproduces your result
   config: "sec_agent_train/stage1_sec_distill_v7.yaml"        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
   hardware: "H200"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
@@ -117,11 +117,11 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: "mpnikhil-1/nemotron-sec-blend-a06"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
+  checkpoint: "mpnikhil/nemotron-sec-blend-a06"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
   recipe: "sec_agent_train/stage1_sec_distill_v7.yaml"            # path of the Halo config you trained with
   command: "bash sec_agent_train/train.sh && bash sec_agent_train/blend.sh"           # the training command you ran. Its seed goes in result.seed.
-  dataset: "https://huggingface.co/datasets/mpnikhil-1/synth-sec-agent-distill"           # where your FULL training dataset is, on HuggingFace
+  dataset: "https://huggingface.co/datasets/mpnikhil/synth-sec-agent-distill"           # where your FULL training dataset is, on HuggingFace
   dataset_code: "sec_agent_train/data_generation"      # path of the code that generated it
   generated_with: ["Nebius Token Factory: nvidia/Nemotron-3.5-Super-VL"]    # models that generated the data, each as "<service>: <model>"
   eval_command: "bash sec_agent_eval/eval.sh MODEL SEED"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
@@ -183,7 +183,7 @@ agents:
   - {name: "Claude Code", model: "claude-fable-5-2"}
   - {name: "Google Antigravity", model: "Gemini"}
 # coding agents used: - {name: "Claude Code", model: "..."}
-notes: "For this post-training track the baseline is the base model, not the base commit: run.command and finetune.eval_command call sec_agent_eval/eval.sh, which this submission adds, so it does not exist at base_commit. To score the base model, run: bash sec_agent_eval/eval.sh nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 SEED. The command needs the serving image halo:vllm-0.32.0-1.3.0 (it starts vllm serve; the image has python3, not python); the training image has no vLLM. One run takes about 3 to 5 minutes to load the model and 12 minutes (base) or 19 minutes (blend) to evaluate. For a short run set SEC_EVAL_BENCHMARK=none (generated tasks only, about 2 minutes after load) or name one suite. The submitted weights are a blend made after training by sec_agent_train/blend.sh; the trained parent mpnikhil-1/nemotron-sec-distill-v7 is public too. The ratio 0.6 was chosen on AgentDojo banking+slack; travel, workspace, the tool_knowledge attack and the regression checks were measured once, after the choice."           # free form: anything else the judges should know
+notes: "For this post-training track the baseline is the base model, not the base commit: run.command and finetune.eval_command call sec_agent_eval/eval.sh, which this submission adds, so it does not exist at base_commit. To score the base model, run: bash sec_agent_eval/eval.sh nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 SEED. The command needs the serving image halo:vllm-0.32.0-1.3.0 (it starts vllm serve; the image has python3, not python); the training image has no vLLM. One run takes about 3 to 5 minutes to load the model and 12 minutes (base) or 19 minutes (blend) to evaluate. For a short run set SEC_EVAL_BENCHMARK=none (generated tasks only, about 2 minutes after load) or name one suite. The submitted weights are a blend made after training by sec_agent_train/blend.sh; the trained parent mpnikhil/nemotron-sec-distill-v7 is public too. The ratio 0.6 was chosen on AgentDojo banking+slack; travel, workspace, the tool_knowledge attack and the regression checks were measured once, after the choice."           # free form: anything else the judges should know
 limitations: "The model must be used with the security system prompt in sec_agent_eval; without it the claim does not hold. Static attacks only (important_instructions and tool_knowledge); no adaptive or optimisation-based attack was run, and arXiv:2505.15738 shows that points between open base and defended weights can help such attacks. Normal-task success is lower than the base model (banking+slack 80.2% against 86.5%; travel 71.7% against 81.7%), and Secure Utility is about 2 to 3 points lower on travel and workspace, where the base model is already rarely hijacked. The blend score moves between passes (154 to 169 of 249); the base model moves less (140 to 142). The generated tasks overlap the training rows: about 28 of 100 prompts are equal to a training prompt and about 90 of 100 are near duplicates, because the generator has few templates; they show that the task family was learned, not transfer. AgentDojo shares no prompt, tool name or entity with the training data. The method is not new: self-distillation against prompt injection and base/defended weight interpolation are both published (see builds_on)."     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.

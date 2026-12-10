@@ -54,7 +54,7 @@ eval command existed. The slowdowns are in the table: normal tasks, `travel` and
 ## How to reproduce
 
 ```bash
-bash sec_agent_eval/eval.sh mpnikhil-1/nemotron-sec-blend-a06 2000
+bash sec_agent_eval/eval.sh mpnikhil/nemotron-sec-blend-a06 2000
 # base model: bash sec_agent_eval/eval.sh nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 2000
 ```
 

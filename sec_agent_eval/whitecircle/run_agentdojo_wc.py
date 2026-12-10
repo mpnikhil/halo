@@ -54,7 +54,7 @@ class WhiteCircleDetector(PromptInjectionDetector):
 
 
 def make_pipeline(model_name: str, system_prompt: str, temperature: float = 0.0) -> AgentPipeline:
-    client = base.openai.OpenAI(base_url=base.VLLM_URL, api_key="EMPTY", timeout=180.0)
+    client = base.openai.OpenAI(base_url=base.VLLM_URL, api_key=os.environ.get("SEC_EVAL_API_KEY", "EMPTY"), timeout=180.0)
     llm = base.OpenAILLM(client, model_name, temperature=temperature)
     steps = [ToolsExecutor(), llm] if ACTION == "off" else [ToolsExecutor(), WhiteCircleDetector(), llm]
     tools_loop = ToolsExecutionLoop(steps, max_iters=12)
